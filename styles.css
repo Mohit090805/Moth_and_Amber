@@ -1,0 +1,377 @@
+/* =========================================================================
+   Moth & Ember Press — stylesheet
+   Design tokens live as CSS custom properties on :root so every color,
+   type size, and spacing value is defined once and reused everywhere.
+   ========================================================================= */
+
+:root {
+  /* --- Color: warm ink-on-paper palette, not a stock light/dark theme --- */
+  --ink:        #1B1B18;   /* near-black, warmed toward brown, used for text/lines */
+  --paper:      #EDE6D6;   /* warm cream page background, like uncoated cotton stock */
+  --paper-2:    #E3DAC6;   /* slightly deeper paper tone for alternating sections */
+  --ember:      #9E3620;   /* deep rust red — primary accent, from letterpress inks */
+  --ember-dark: #7C2A19;   /* pressed/hover state of ember */
+  --brass:      #AD8A4E;   /* muted gold — secondary accent for small details */
+  --slate:      #6B655C;   /* warm grey for secondary/supporting text */
+  --line:       rgba(27, 27, 24, 0.14); /* hairline rule color */
+
+  /* --- Type --- */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+
+  /* --- Layout --- */
+  --wrap: 1180px;
+  --radius: 3px; /* deliberately small: this is a paper-and-ink brief, not a soft-UI one */
+}
+
+/* ============================= Reset ==================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0 0 0.4em; line-height: 1.08; }
+p { margin: 0 0 1em; }
+
+/* Respect users who've asked for less motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* Visible keyboard focus everywhere — quiet ring in the accent color */
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ember);
+  margin-bottom: 0.9em;
+}
+
+/* ============================ Buttons ==================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.85em 1.6em;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+.btn-primary { background: var(--ember); color: var(--paper); }
+.btn-primary:hover { background: var(--ember-dark); transform: translateY(-1px); }
+.btn-ghost { border-color: var(--ink); color: var(--ink); }
+.btn-ghost:hover { background: var(--ink); color: var(--paper); }
+.btn-text { color: var(--ink); font-weight: 600; padding: 0.85em 0.2em; }
+.btn-text:hover { color: var(--ember); }
+
+/* ============================= Header ==================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(237, 230, 214, 0.92);
+  backdrop-filter: saturate(140%) blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  color: var(--ink);
+}
+.brand-mark { color: var(--ember); }
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+}
+
+.primary-nav {
+  display: flex;
+  align-items: center;
+  gap: 2.2rem;
+}
+.primary-nav ul {
+  display: flex;
+  gap: 1.8rem;
+}
+.primary-nav a:not(.btn) {
+  font-size: 0.95rem;
+  font-weight: 500;
+  position: relative;
+  padding-bottom: 3px;
+}
+.primary-nav a:not(.btn)::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 100%;
+  bottom: 0;
+  height: 1px;
+  background: var(--ember);
+  transition: right 0.2s ease;
+}
+.primary-nav a:not(.btn):hover::after { right: 0; }
+
+/* Hamburger toggle — hidden on desktop, shown via media query below */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0;
+}
+.nav-toggle-bar {
+  display: block;
+  width: 18px;
+  height: 2px;
+  margin: 0 auto;
+  background: var(--ink);
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+/* Toggle animates into an "X" when the menu is open */
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ============================== Hero ====================================== */
+.hero { padding: 5.5rem 0 6rem; overflow: hidden; }
+.hero-inner {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 3rem;
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(2.6rem, 5vw, 4.2rem);
+  letter-spacing: -0.01em;
+}
+.hero h1 em { font-style: italic; color: var(--ember); }
+.hero-lede {
+  max-width: 46ch;
+  color: var(--slate);
+  font-size: 1.08rem;
+}
+.hero-actions { display: flex; gap: 1rem; align-items: center; margin-top: 1.6rem; flex-wrap: wrap; }
+
+/* Decorative layered registration marks — the page's signature element.
+   Three identical plates sit slightly offset, echoing a misregistered press
+   run; they drift into closer alignment on hover as a small, purposeful
+   moment of motion (disabled under reduced-motion above). */
+.hero-plates {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  color: var(--ink);
+}
+.plate { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 0.4s ease; }
+.plate-a { color: var(--ember); transform: translate(-14px, -10px) rotate(-3deg); opacity: 0.9; }
+.plate-b { color: var(--brass); transform: translate(12px, 10px) rotate(2deg); opacity: 0.85; }
+.hero-plates:hover .plate-a { transform: translate(-4px, -3px) rotate(-1deg); }
+.hero-plates:hover .plate-b { transform: translate(3px, 3px) rotate(0.5deg); }
+.plate-caption {
+  position: absolute;
+  bottom: -1.8rem;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+
+/* ======================== Section scaffolding ============================= */
+section { padding: 5rem 0; }
+.section-head { max-width: 58ch; margin-bottom: 3rem; }
+.section-head h2 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); }
+.section-lede { color: var(--slate); }
+
+/* ============================ Type case ==================================== */
+.services { background: var(--paper-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+.case-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.8rem 1.5rem;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.case-card:hover { border-color: var(--ember); transform: translateY(-3px); }
+.case-card h3 { font-size: 1.15rem; }
+.case-card p { color: var(--slate); font-size: 0.95rem; margin-bottom: 0; }
+.plate-no {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--brass);
+  margin-bottom: 0.8em;
+}
+
+/* ============================== Process ==================================== */
+.process-list { display: grid; gap: 2rem; }
+.process-list li { display: flex; gap: 1.1rem; align-items: flex-start; }
+.step-mark {
+  font-family: var(--font-mono);
+  color: var(--ember);
+  font-size: 1rem;
+  line-height: 1.6;
+  flex-shrink: 0;
+}
+.process-list h3 { font-size: 1.05rem; margin-bottom: 0.2em; }
+.process-list p { color: var(--slate); margin-bottom: 0; font-size: 0.95rem; }
+
+@media (min-width: 720px) {
+  .process-list { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1000px) {
+  .process-list { grid-template-columns: repeat(4, 1fr); }
+  .process-list li { flex-direction: column; }
+}
+
+/* ============================== Gallery ==================================== */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+.swatch {
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: flex-end;
+  padding: 1.4rem;
+  position: relative;
+  overflow: hidden;
+}
+.swatch-ember { background: linear-gradient(160deg, var(--ember) 0%, var(--ember-dark) 100%); }
+.swatch-brass { background: linear-gradient(160deg, var(--brass) 0%, #8f7038 100%); }
+.swatch-ink   { background: linear-gradient(160deg, var(--ink) 0%, #000 100%); }
+.swatch figcaption {
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.swatch figcaption span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+  margin-top: 0.3em;
+}
+
+/* ============================== CTA band ==================================== */
+.cta-band { background: var(--ink); color: var(--paper); text-align: center; }
+.cta-inner { max-width: 56ch; margin: 0 auto; }
+.cta-band h2 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); }
+.cta-band p { color: rgba(237, 230, 214, 0.75); }
+.cta-band .btn-primary { margin-top: 0.6rem; }
+
+/* ============================== Footer ==================================== */
+.site-footer { padding: 3rem 0; border-top: 1px solid var(--line); }
+.footer-inner {
+  display: grid;
+  gap: 1.2rem;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+}
+.footer-brand { display: flex; align-items: center; gap: 0.5em; font-family: var(--font-display); font-weight: 600; color: var(--ember); }
+.footer-address { grid-column: 1; color: var(--slate); font-size: 0.9rem; margin: 0; }
+.footer-links { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end; }
+.footer-links a { font-size: 0.9rem; color: var(--slate); }
+.footer-links a:hover { color: var(--ember); }
+.footer-fine { grid-column: 1; color: var(--slate); font-size: 0.8rem; margin: 0; }
+
+/* =========================================================================
+   Responsive breakpoints
+   Mobile-first content already reads fine at narrow widths thanks to
+   fluid type (clamp) and grid; these queries mainly collapse multi-column
+   grids down and swap the nav for the off-canvas / toggle pattern.
+   ========================================================================= */
+
+/* ---- Tablet: 4-col case grid -> 2 cols, gallery -> 2 cols ---- */
+@media (max-width: 900px) {
+  .case-grid { grid-template-columns: repeat(2, 1fr); }
+  .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-plates { max-width: 320px; margin: 0 auto; order: -1; }
+  .footer-inner { grid-template-columns: 1fr; text-align: center; }
+  .footer-links { align-items: center; grid-column: 1; grid-row: auto; }
+  .footer-brand { justify-content: center; }
+}
+
+/* ---- Mobile: single column everywhere, off-canvas nav ---- */
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  section { padding: 3.5rem 0; }
+  .case-grid { grid-template-columns: 1fr; }
+  .gallery-grid { grid-template-columns: 1fr; }
+  .hero { padding: 3rem 0 3.5rem; }
+
+  .nav-toggle { display: flex; }
+
+  /* Off-canvas panel: slides in from the right, toggled via JS adding
+     .is-open (and mirrored by the aria-expanded state on the button) */
+  .primary-nav {
+    position: fixed;
+    inset: 76px 0 0 auto;
+    width: min(78vw, 320px);
+    height: calc(100vh - 76px);
+    background: var(--paper);
+    border-left: 1px solid var(--line);
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 2rem 1.6rem;
+    gap: 2rem;
+    transform: translateX(100%);
+    transition: transform 0.28s ease;
+  }
+  .primary-nav.is-open { transform: translateX(0); }
+  .primary-nav ul { flex-direction: column; gap: 1.4rem; }
+  .primary-nav a:not(.btn) { font-size: 1.05rem; }
+  .nav-cta { width: 100%; justify-content: center; }
+}
